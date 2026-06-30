@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Analysis | Market News Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        /* Background Gradient Animation */
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a, #0f172a);
+            background-size: 300% 300%;
+            animation: bgGradient 10s ease infinite;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+        @keyframes bgGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Navbar Styling */
+        .navbar {
+            backdrop-filter: blur(14px);
+            background-color: rgba(15, 23, 42, 0.5);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease-in-out;
+        }
+        .navbar.scrolled {
+            background-color: rgba(15, 23, 42, 0.8);
+        }
+
+        /* Card Styling */
+        .feature-card {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 2rem;
+            transition: all 0.4s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 40px rgba(0, 255, 255, 0.3);
+        }
+
+        /* Button Styling */
+        .btn-glow {
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar fixed w-full z-50 top-0 left-0 border-b border-gray-700">
+        <div class="container mx-auto flex justify-between items-center px-6 py-4">
+            <h1 class="text-2xl font-bold text-white">🚀 Market News Analyzer</h1>
+            <div class="space-x-6 hidden md:flex">
+                <a href="{% url 'home' %}" class="text-gray-300 hover:text-white transition">Home</a>
+                <a href="{% url 'news' %}" class="text-gray-300 hover:text-white transition">Latest News</a>
+                <a href="{% url 'sentiment' %}" class="text-cyan-400 font-semibold">AI Analysis</a>
+                <a href="{% url 'stocks' %}" class="text-gray-300 hover:text-white transition">Stock Prices</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Analysis Section -->
+    <section class="py-24 px-6 pt-28 min-h-screen">
+        <div class="container mx-auto max-w-3xl">
+            <!-- Heading -->
+            <div class="text-center mb-12">
+                <h2 id="analysis-title" class="text-4xl md:text-5xl font-bold text-white mb-4 opacity-0">
+                    🤖 AI-Powered Financial Analysis
+                </h2>
+                <p id="analysis-subtitle" class="text-lg text-gray-300 max-w-2xl mx-auto opacity-0">
+                    Perform sentiment analysis, generate summaries, and ask AI-driven financial insights instantly.
+                </p>
+            </div>
+
+            <!-- Sentiment Analysis -->
+            <div id="sentiment-card" class="feature-card opacity-0 mb-8">
+                <h3 class="text-2xl font-semibold mb-4">📊 Sentiment Analysis</h3>
+                <form method="post" action="{% url 'sentiment' %}">{% csrf_token %}
+                    <textarea name="text" class="w-full p-3 rounded-lg bg-gray-800 text-white mb-3" rows="3" placeholder="Paste news text..."></textarea>
+                    <button class="bg-blue-500 hover:bg-blue-600 text-white py-2 px-6 rounded-lg btn-glow">
+                        Analyze
+                    </button>
+                </form>
+                {% if sentiment %}
+                    <div class="mt-3 bg-blue-900 p-3 rounded-lg text-blue-200">{{ sentiment }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Summarization -->
+            <div id="summary-card" class="feature-card opacity-0 mb-8">
+                <h3 class="text-2xl font-semibold mb-4">📝 Summarization</h3>
+                <form method="post" action="{% url 'summary' %}">{% csrf_token %}
+                    <textarea name="text" class="w-full p-3 rounded-lg bg-gray-800 text-white mb-3" rows="3" placeholder="Paste article to summarize..."></textarea>
+                    <button class="bg-green-500 hover:bg-green-600 text-white py-2 px-6 rounded-lg btn-glow">
+                        Summarize
+                    </button>
+                </form>
+                {% if summary %}
+                    <div class="mt-3 bg-green-900 p-3 rounded-lg text-green-200">{{ summary }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Q&A -->
+            <div id="qa-card" class="feature-card opacity-0 mb-8">
+                <h3 class="text-2xl font-semibold mb-4">❓ Q&A</h3>
+                <form method="post" action="{% url 'qa' %}">{% csrf_token %}
+                    <input name="question" class="w-full p-3 rounded-lg bg-gray-800 text-white mb-3" placeholder="Ask a question...">
+                    <textarea name="context" class="w-full p-3 rounded-lg bg-gray-800 text-white mb-3" rows="3" placeholder="Optional context (paste article)..."></textarea>
+                    <button class="bg-yellow-500 hover:bg-yellow-600 text-black py-2 px-6 rounded-lg btn-glow">
+                        Ask
+                    </button>
+                </form>
+                {% if answer %}
+                    <div class="mt-3 bg-yellow-200 p-3 rounded-lg text-black">{{ answer }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Back Button -->
+            <div class="text-center mt-8">
+                <a href="{% url 'home' %}" 
+                   class="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-blue-600 hover:to-purple-600 
+                          text-white font-semibold py-3 px-8 rounded-xl shadow-lg transition duration-300 transform hover:scale-105 btn-glow">
+                    ⬅ Back to Home
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- GSAP Animations -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.to("#analysis-title", { opacity: 1, y: -10, duration: 1 });
+            gsap.to("#analysis-subtitle", { opacity: 1, y: -10, duration: 1, delay: 0.3 });
+            gsap.to("#sentiment-card", { opacity: 1, y: -10, duration: 1, delay: 0.6 });
+            gsap.to("#summary-card", { opacity: 1, y: -10, duration: 1, delay: 0.9 });
+            gsap.to("#qa-card", { opacity: 1, y: -10, duration: 1, delay: 1.2 });
+
+            // Navbar Scroll Effect
+            window.addEventListener("scroll", () => {
+                const navbar = document.getElementById("navbar");
+                if (window.scrollY > 50) navbar.classList.add("scrolled");
+                else navbar.classList.remove("scrolled");
+            });
+        });
+    </script>
+</body>
+</html>

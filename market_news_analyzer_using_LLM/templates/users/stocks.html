@@ -1,0 +1,310 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stocks | Market News Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+  <style>
+    /* Background Gradient Animation */
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #0f172a);
+      background-size: 300% 300%;
+      animation: bgGradient 10s ease infinite;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    @keyframes bgGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 3D Canvas */
+    #three-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.4;
+    }
+
+    /* Navbar Styling */
+    .navbar {
+      backdrop-filter: blur(14px);
+      background-color: rgba(15, 23, 42, 0.5);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease-in-out;
+    }
+    .navbar.scrolled {
+      background-color: rgba(15, 23, 42, 0.85);
+    }
+
+    /* Buttons Glow */
+    .btn-glow {
+      transition: all 0.3s ease-in-out;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
+      visibility: visible; /* Ensure buttons are visible */
+    }
+    .btn-glow:hover {
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
+      transform: scale(1.08);
+    }
+
+    /* Card Styling */
+    .card {
+      background: rgba(7, 16, 37, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    .card:hover {
+      box-shadow: 0 12px 40px rgba(0, 255, 255, 0.3);
+      transform: translateY(-5px);
+    }
+
+    /* Alert Styling */
+    .alert-info {
+      background: rgba(22, 101, 52, 0.85);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      backdrop-filter: blur(8px);
+    }
+    .alert-danger {
+      background: rgba(127, 29, 29, 0.85);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Ensure button visibility */
+    .submit-btn {
+      min-width: 120px; /* Prevent button from shrinking */
+    }
+  </style>
+</head>
+<body class="text-white">
+
+  <!-- 3D Floating Particles Canvas -->
+  <canvas id="three-canvas"></canvas>
+
+  <!-- Navbar -->
+  <nav id="navbar" class="navbar fixed w-full z-50 top-0 left-0 border-b border-gray-700">
+    <div class="container mx-auto flex justify-between items-center px-6 py-4">
+      <a class="text-2xl font-bold text-white flex items-center gap-2" href="{% url 'home' %}">
+        <i class="fas fa-chart-line text-yellow-400"></i> Market News Analyzer
+      </a>
+      <div class="space-x-6 hidden md:flex">
+        <a href="{% url 'home' %}" class="text-gray-300 hover:text-white transition"><i class="fas fa-house mr-1"></i> Home</a>
+        <a href="{% url 'news' %}" class="text-gray-300 hover:text-white transition"><i class="fas fa-newspaper mr-1"></i> Latest News</a>
+        <a href="{% url 'sentiment' %}" class="text-gray-300 hover:text-white transition"><i class="fas fa-chart-pie mr-1"></i> Sentiment</a>
+        <a href="{% url 'stocks' %}" class="text-cyan-400 font-semibold"><i class="fas fa-coins mr-1"></i> Stock Prices</a>
+      </div>
+      <button class="md:hidden text-white focus:outline-none" id="menu-toggle">
+        <i class="fas fa-bars text-2xl"></i>
+      </button>
+    </div>
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-gray-900 bg-opacity-80 px-6 py-4">
+      <a href="{% url 'home' %}" class="block text-gray-300 hover:text-white py-2 transition"><i class="fas fa-house mr-1"></i> Home</a>
+      <a href="{% url 'news' %}" class="block text-gray-300 hover:text-white py-2 transition"><i class="fas fa-newspaper mr-1"></i> Latest News</a>
+      <a href="{% url 'sentiment' %}" class="block text-gray-300 hover:text-white py-2 transition"><i class="fas fa-chart-pie mr-1"></i> Sentiment</a>
+      <a href="{% url 'stocks' %}" class="block text-cyan-400 font-semibold py-2"><i class="fas fa-coins mr-1"></i> Stock Prices</a>
+    </div>
+  </nav>
+
+  <!-- Stocks Section -->
+  <div class="container mx-auto py-28 px-4">
+    <h2 class="text-3xl font-bold text-center mb-8">
+      <i class="fas fa-coins text-cyan-400 mr-2"></i> Stock Price Lookup
+    </h2>
+    <div class="card p-6 rounded-lg shadow-lg">
+      <form method="post" action="{% url 'stocks' %}">{% csrf_token %}
+        <div class="flex flex-col md:flex-row md:items-center md:space-x-4 mb-4">
+          <input name="symbol" class="form-control form-control-lg bg-gray-900 text-white border border-gray-600 rounded-lg px-4 py-3 w-full md:flex-1" placeholder="Enter symbol e.g., TCS.NS or INFY.NS" required>
+          <button type="submit" class="submit-btn btn-glow bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg shadow-lg transition duration-300 md:w-auto">
+            <i class="fas fa-check mr-2"></i> Submit
+          </button>
+        </div>
+        <button type="submit" class="btn-glow w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg shadow-lg transition duration-300">
+          <i class="fas fa-search mr-2"></i> Get Price
+        </button>
+      </form>
+
+      <!-- Stock Price Result -->
+      {% if price is not None %}
+        <div class="alert alert-info mt-4 bg-green-900 text-green-300 border border-green-700 px-4 py-3 rounded-lg">
+          <i class="fas fa-indian-rupee-sign mr-2"></i> <strong>{{ symbol }}</strong> current price: ₹{{ price }}
+        </div>
+      {% elif symbol %}
+        <div class="alert alert-danger mt-4 bg-red-900 text-red-300 border border-red-700 px-4 py-3 rounded-lg">
+          <i class="fas fa-triangle-exclamation mr-2"></i> Price not available for "{{ symbol }}"
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Back Button -->
+    <div class="text-center mt-8">
+      <a href="{% url 'home' %}" 
+         class="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-blue-600 hover:to-purple-600 
+                text-white font-semibold py-3 px-8 rounded-xl shadow-lg transition duration-300 transform hover:scale-105 btn-glow">
+        <i class="fas fa-arrow-left mr-2"></i> Back to Home
+      </a>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    // === Three.js 3D Floating Particles ===
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('three-canvas'), alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.position.z = 5;
+
+    // Add Ambient Light
+    const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
+    scene.add(ambientLight);
+
+    // Add Point Light
+    const pointLight = new THREE.PointLight(0x60a5fa, 2, 50);
+    pointLight.position.set(0, 0, 5);
+    scene.add(pointLight);
+
+    // Particle Geometry
+    const particlesGeometry = new THREE.BufferGeometry();
+    const particlesCount = 3000;
+    const positions = new Float32Array(particlesCount * 3);
+    const velocities = new Float32Array(particlesCount * 3);
+    const timeOffsets = new Float32Array(particlesCount);
+    const scales = new Float32Array(particlesCount);
+    const colors = new Float32Array(particlesCount * 3);
+
+    for (let i = 0; i < particlesCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 15;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 15;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 15;
+      velocities[i * 3] = (Math.random() - 0.5) * 0.015;
+      velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.015;
+      velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.015;
+      timeOffsets[i] = Math.random() * Math.PI * 2;
+      scales[i] = 0.02 + Math.random() * 0.01;
+      colors[i * 3] = 0.376;
+      colors[i * 3 + 1] = 0.647 + Math.random() * 0.2;
+      colors[i * 3 + 2] = 0.980 + Math.random() * 0.02;
+    }
+
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    particlesGeometry.setAttribute('scale', new THREE.BufferAttribute(scales, 1));
+
+    // Particle Material
+    const particlesMaterial = new THREE.PointsMaterial({
+      size: 0.02,
+      transparent: true,
+      opacity: 0.8,
+      vertexColors: true,
+      sizeAttenuation: true,
+      blending: THREE.AdditiveBlending
+    });
+
+    const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particles);
+
+    // Mouse Interaction
+    const mouse = new THREE.Vector2(0, 0);
+    window.addEventListener('mousemove', (event) => {
+      mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    // Animate Particles and Lights
+    function animate() {
+      requestAnimationFrame(animate);
+      const time = Date.now() * 0.001;
+
+      // Animate Point Light
+      pointLight.position.x = Math.sin(time * 0.5) * 5;
+      pointLight.position.y = Math.cos(time * 0.5) * 5;
+      pointLight.position.z = Math.sin(time * 0.3) * 3 + 5;
+      pointLight.intensity = 1.5 + Math.sin(time) * 0.5;
+
+      // Update Particles
+      const positions = particlesGeometry.attributes.position.array;
+      const scales = particlesGeometry.attributes.scale.array;
+      const colors = particlesGeometry.attributes.color.array;
+
+      for (let i = 0; i < particlesCount; i++) {
+        positions[i * 3] += velocities[i * 3] + Math.sin(time + timeOffsets[i]) * 0.002;
+        positions[i * 3 + 1] += velocities[i * 3 + 1] + Math.cos(time + timeOffsets[i] * 1.5) * 0.003;
+        positions[i * 3 + 2] += velocities[i * 3 + 2] + Math.sin(time + timeOffsets[i] * 0.8) * 0.002;
+
+        if (Math.abs(positions[i * 3]) > 7.5) velocities[i * 3] *= -0.9;
+        if (Math.abs(positions[i * 3 + 1]) > 7.5) velocities[i * 3 + 1] *= -0.9;
+        if (Math.abs(positions[i * 3 + 2]) > 7.5) velocities[i * 3 + 2] *= -0.9;
+
+        scales[i] = 0.02 + Math.sin(time + timeOffsets[i]) * 0.015;
+
+        const dx = positions[i * 3] - mouse.x * 5;
+        const dy = positions[i * 3 + 1] - mouse.y * 5;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < 2) {
+          positions[i * 3] += dx * 0.005;
+          positions[i * 3 + 1] += dy * 0.005;
+        }
+
+        const particlePos = new THREE.Vector3(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
+        const lightDist = particlePos.distanceTo(pointLight.position);
+        const lightInfluence = Math.max(0, 1 - lightDist / 10);
+        colors[i * 3] = 0.376 + lightInfluence * 0.2;
+        colors[i * 3 + 1] = 0.647 + Math.sin(time + timeOffsets[i] * 0.5) * 0.1 + lightInfluence * 0.3;
+        colors[i * 3 + 2] = 0.980 + Math.cos(time + timeOffsets[i] * 0.7) * 0.05 + lightInfluence * 0.2;
+      }
+
+      particlesGeometry.attributes.position.needsUpdate = true;
+      particlesGeometry.attributes.scale.needsUpdate = true;
+      particlesGeometry.attributes.color.needsUpdate = true;
+
+      particles.rotation.y += 0.0006;
+      particles.rotation.x += 0.0003;
+
+      particlesMaterial.opacity = 0.7 + Math.sin(time * 0.5) * 0.2;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Resize Handling
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // GSAP Animations and Navbar Scroll
+    document.addEventListener("DOMContentLoaded", () => {
+      gsap.from(".card", { opacity: 0, y: 30, duration: 1, delay: 0.3 });
+      gsap.from("h2", { opacity: 0, y: -20, duration: 1, delay: 0.2 });
+      gsap.from(".btn-glow", { opacity: 0, scale: 0.8, duration: 1, delay: 0.5, stagger: 0.2 });
+
+      window.addEventListener("scroll", () => {
+        const navbar = document.getElementById("navbar");
+        if (window.scrollY > 50) navbar.classList.add("scrolled");
+        else navbar.classList.remove("scrolled");
+      });
+
+      // Mobile Menu Toggle
+      const menuToggle = document.getElementById("menu-toggle");
+      const mobileMenu = document.getElementById("mobile-menu");
+      menuToggle.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+    });
+  </script>
+</body>
+</html>

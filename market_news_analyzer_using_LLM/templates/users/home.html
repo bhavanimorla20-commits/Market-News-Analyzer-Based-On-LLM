@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Market News Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        /* Background Gradient Animation */
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a, #0f172a);
+            background-size: 300% 300%;
+            animation: bgGradient 10s ease infinite;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+        @keyframes bgGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Navbar Styling */
+        .navbar {
+            backdrop-filter: blur(14px);
+            background-color: rgba(15, 23, 42, 0.5);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease-in-out;
+        }
+        .navbar.scrolled {
+            background-color: rgba(15, 23, 42, 0.8);
+        }
+
+        /* Buttons Glow */
+        .btn-glow {
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
+            transform: scale(1.08);
+        }
+
+        /* Feature Cards Hover */
+        .feature-card {
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 12px 40px rgba(0, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar fixed w-full z-50 top-0 left-0 border-b border-gray-700">
+        <div class="container mx-auto flex justify-between items-center px-6 py-4">
+            <h1 class="text-2xl font-bold text-white">🚀 Market News Analyzer</h1>
+            <div class="space-x-6 hidden md:flex">
+                <a href="#" class="text-gray-300 hover:text-white transition">Home</a>
+                <a href="{% url 'news' %}" class="text-gray-300 hover:text-white transition">Latest News</a>
+                <a href="{% url 'sentiment' %}" class="text-gray-300 hover:text-white transition">Sentiment</a>
+                <a href="{% url 'stocks' %}" class="text-gray-300 hover:text-white transition">Stock Prices</a>
+                <a href="{% url 'logout' %}" class="text-gray-300 hover:text-white transition">logout</a>
+                
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="flex flex-col items-center justify-center min-h-screen text-center px-6 pt-20">
+        <h1 class="text-5xl md:text-6xl font-bold mb-6 opacity-0" id="hero-title">
+            AI-Powered Market News Analyzer
+        </h1>
+        <p class="text-lg md:text-2xl text-gray-300 max-w-3xl mx-auto mb-10 opacity-0" id="hero-subtitle">
+            Scrape the latest financial news, analyze sentiment, generate summaries, track live stock updates,
+            and interact with Google's Gemini LLM for personalized insights.
+        </p>
+        <div class="flex flex-wrap gap-6 justify-center opacity-0" id="hero-buttons">
+            <a href="{% url 'news' %}" class="bg-blue-500 hover:bg-blue-600 text-white py-4 px-8 rounded-xl btn-glow">
+                📰 Latest News
+            </a>
+            <a href="{% url 'sentiment' %}" class="bg-green-500 hover:bg-green-600 text-white py-4 px-8 rounded-xl btn-glow">
+                📈 Sentiment / Summarize / Q&A
+            </a>
+            <a href="{% url 'stocks' %}" class="bg-purple-500 hover:bg-purple-600 text-white py-4 px-8 rounded-xl btn-glow">
+                💹 Stock Prices
+            </a>
+             <a href="{% url 'logout' %}" class="bg-purple-500 hover:bg-purple-600 text-white py-4 px-8 rounded-xl btn-glow">
+                💹 logout
+            </a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-24 bg-white bg-opacity-5 backdrop-blur-md border-t border-gray-700">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 opacity-0" id="features-title">
+                Why Choose Market News Analyzer?
+            </h2>
+            <p class="text-gray-300 max-w-2xl mx-auto mb-12 opacity-0" id="features-subtitle">
+                Our platform uses AI, LLMs, and sentiment-driven insights to keep you ahead of the financial market trends.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Card 1 -->
+                <div class="feature-card rounded-xl shadow-lg p-8 opacity-0" id="card-1">
+                    <i class="fa-solid fa-newspaper text-blue-400 text-5xl mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-3">Real-time News</h3>
+                    <p class="text-gray-300">
+                        Stay updated with the latest stock market headlines and financial events in real-time.
+                    </p>
+                </div>
+                <!-- Card 2 -->
+                <div class="feature-card rounded-xl shadow-lg p-8 opacity-0" id="card-2">
+                    <i class="fa-solid fa-chart-line text-green-400 text-5xl mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-3">Sentiment Analysis</h3>
+                    <p class="text-gray-300">
+                        Use AI-driven sentiment scoring to understand market mood and trends before making decisions.
+                    </p>
+                </div>
+                <!-- Card 3 -->
+                <div class="feature-card rounded-xl shadow-lg p-8 opacity-0" id="card-3">
+                    <i class="fa-solid fa-brain text-purple-400 text-5xl mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-3">LLM-Powered Insights</h3>
+                    <p class="text-gray-300">
+                        Get summarized insights, Q&A, and financial predictions powered by Google's Gemini LLM.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GSAP Animations -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.to("#hero-title", { opacity: 1, y: -10, duration: 1 });
+            gsap.to("#hero-subtitle", { opacity: 1, y: -10, duration: 1, delay: 0.4 });
+            gsap.to("#hero-buttons", { opacity: 1, y: -10, duration: 1, delay: 0.8 });
+            gsap.to("#features-title", { opacity: 1, y: -10, duration: 1, delay: 1.2 });
+            gsap.to("#features-subtitle", { opacity: 1, y: -10, duration: 1, delay: 1.5 });
+            gsap.to("#card-1", { opacity: 1, y: -10, duration: 1, delay: 1.8 });
+            gsap.to("#card-2", { opacity: 1, y: -10, duration: 1, delay: 2.0 });
+            gsap.to("#card-3", { opacity: 1, y: -10, duration: 1, delay: 2.2 });
+
+            // Navbar Scroll Effect
+            window.addEventListener("scroll", () => {
+                const navbar = document.getElementById("navbar");
+                if (window.scrollY > 50) navbar.classList.add("scrolled");
+                else navbar.classList.remove("scrolled");
+            });
+        });
+    </script>
+
+</body>
+</html>

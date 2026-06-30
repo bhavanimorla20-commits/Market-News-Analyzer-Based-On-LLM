@@ -1,0 +1,142 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Latest News</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #0f172a);
+      background-size: cover;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .navbar {
+      backdrop-filter: blur(14px);
+      background-color: rgba(15, 23, 42, 0.85);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .card {
+      background: rgba(7, 16, 37, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 12px 40px rgba(0, 255, 255, 0.3);
+      transform: translateY(-6px);
+    }
+  </style>
+</head>
+
+<body class="text-white">
+
+  <!-- NAVBAR -->
+  <nav id="navbar" class="navbar fixed w-full z-50 top-0 left-0 border-b border-gray-700">
+    <div class="container mx-auto flex justify-between items-center px-6 py-4">
+      <h1 class="text-2xl font-bold text-white"><i class="fa fa-newspaper"></i> Market News Analyzer</h1>
+
+      <div class="space-x-6 hidden md:flex">
+        <a href="{% url 'home' %}" class="text-gray-300 hover:text-white transition">Home</a>
+        <a href="{% url 'news' %}" class="text-cyan-400 font-semibold">Latest News</a>
+        <a href="{% url 'sentiment' %}" class="text-gray-300 hover:text-white transition">Sentiment</a>
+        <a href="{% url 'stocks' %}" class="text-gray-300 hover:text-white transition">Stock Prices</a>
+         <a href="{% url 'logout' %}" class="text-gray-300 hover:text-white transition">logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <div class="text-center mt-32 mb-10">
+    <h1 class="text-4xl font-bold">📰 Latest Financial News</h1>
+    <p class="text-gray-300 mt-2">
+      Stay updated with the latest stock market movements, trends, and financial insights.
+    </p>
+  </div>
+
+  <!-- NEWS CARDS -->
+  <div class="container mx-auto grid md:grid-cols-3 gap-8 px-6 pb-20 mt-10">
+
+    <!-- Ola Electric -->
+    <div class="card p-6 rounded-xl shadow-lg">
+      <h2 class="font-semibold text-xl mb-3">Ola Electric | NEOLXG01040 | OLAELEC | 544225</h2>
+      <a href="https://www.moneycontrol.com" target="_blank"
+        class="inline-flex items-center text-yellow-300 hover:text-yellow-200 transition">
+        <i class="fa fa-link mr-2"></i> Read More
+      </a>
+    </div>
+
+    <!-- Reliance -->
+    <div class="card p-6 rounded-xl shadow-lg">
+      <h2 class="font-semibold text-xl mb-3">Reliance | INE002A01018 | RELIANCE | 500325</h2>
+      <a href="https://www.moneycontrol.com" target="_blank"
+        class="inline-flex items-center text-yellow-300 hover:text-yellow-200 transition">
+        <i class="fa fa-link mr-2"></i> Read More
+      </a>
+    </div>
+
+    <!-- BSE -->
+    <div class="card p-6 rounded-xl shadow-lg">
+      <h2 class="font-semibold text-xl mb-3">BSE Limited | INE118H01025 | BSE | 0</h2>
+      <a href="https://www.moneycontrol.com" target="_blank"
+        class="inline-flex items-center text-yellow-300 hover:text-yellow-200 transition">
+        <i class="fa fa-link mr-2"></i> Read More
+      </a>
+    </div>
+
+    <!-- Vikram Solar -->
+    <div class="card p-6 rounded-xl shadow-lg">
+      <h2 class="font-semibold text-xl mb-3">Vikram Solar | INE078V01014 | VIKRAMSOLR | 544488</h2>
+      <a href="https://www.moneycontrol.com" target="_blank"
+        class="inline-flex items-center text-yellow-300 hover:text-yellow-200 transition">
+        <i class="fa fa-link mr-2"></i> Read More
+      </a>
+    </div>
+
+    <!-- HDFC Bank -->
+    <div class="card p-6 rounded-xl shadow-lg">
+      <h2 class="font-semibold text-xl mb-3">HDFC Bank | INE040A01034 | HDFCBANK | 500180</h2>
+      <a href="https://www.moneycontrol.com" target="_blank"
+        class="inline-flex items-center text-yellow-300 hover:text-yellow-200 transition">
+        <i class="fa fa-link mr-2"></i> Read More
+      </a>
+    </div>
+
+    <!-- Credit Cards -->
+    <div class="card p-6 rounded-xl shadow-lg">
+      <h2 class="font-semibold text-xl mb-3">Credit Cards – Lifetime Free</h2>
+      <a href="https://www.moneycontrol.com" target="_blank"
+        class="inline-flex items-center text-yellow-300 hover:text-yellow-200 transition">
+        <i class="fa fa-link mr-2"></i> Read More
+      </a>
+    </div>
+
+    <!-- Petrol Price -->
+    <div class="card p-6 rounded-xl shadow-lg">
+      <h2 class="font-semibold text-xl mb-3">PETROL PRICE IN INDIA</h2>
+      <a href="https://www.moneycontrol.com" target="_blank"
+        class="inline-flex items-center text-yellow-300 hover:text-yellow-200 transition">
+        <i class="fa fa-link mr-2"></i> Read More
+      </a>
+    </div>
+
+    <!-- Diesel Price -->
+    <div class="card p-6 rounded-xl shadow-lg">
+      <h2 class="font-semibold text-xl mb-3">DIESEL PRICE IN INDIA</h2>
+      <a href="https://www.moneycontrol.com" target="_blank"
+        class="inline-flex items-center text-yellow-300 hover:text-yellow-200 transition">
+        <i class="fa fa-link mr-2"></i> Read More
+      </a>
+    </div>
+
+  </div>
+
+</body>
+</html>

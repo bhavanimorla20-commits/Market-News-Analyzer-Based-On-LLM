@@ -1,0 +1,212 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market News Analyzer using LLM</title>
+
+    <!-- Tailwind CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="{% static 'css/font-awesome.min.css' %}" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Base Styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a, #0f172a);
+            background-size: 400% 400%;
+            animation: bgGradient 15s ease infinite;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Gradient Animation */
+        @keyframes bgGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Icons */
+        .floating-icon {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            opacity: 0.2;
+            animation: floatAnimation 6s ease-in-out infinite;
+        }
+        @keyframes floatAnimation {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-30px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Navbar Styling */
+        .nav-link {
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            padding: 0.5rem 1rem;
+        }
+        .nav-link:hover {
+            color: #facc15;
+            transform: scale(1.1);
+        }
+
+        /* Cards Hover */
+        .feature-card {
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Hero Title Animation */
+        .glow-text {
+            background: linear-gradient(90deg, #facc15, #60a5fa, #f472b6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            animation: glowMove 6s linear infinite;
+        }
+        @keyframes glowMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 3D Canvas Styling */
+        #three-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.25;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Floating Background Icons -->
+    <img src="https://cdn-icons-png.flaticon.com/512/711/711284.png" class="floating-icon" style="top: 20%; left: 10%;">
+    <img src="https://cdn-icons-png.flaticon.com/512/2592/2592201.png" class="floating-icon" style="top: 40%; right: 8%;">
+    <img src="https://cdn-icons-png.flaticon.com/512/9312/9312295.png" class="floating-icon" style="bottom: 15%; left: 30%;">
+
+    <!-- 3D Animation Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-20 transition-all duration-300 bg-opacity-30 backdrop-blur-md bg-black">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#top" class="text-2xl font-bold text-yellow-400 flex items-center">
+                <i class="fa fa-line-chart mr-2"></i> Market News Analyzer
+            </a>
+            <div class="hidden md:flex space-x-6">
+                <a href="#" class="nav-link text-white"><i class="fa fa-home mr-1"></i> Home</a>
+                <a href="{% url 'UserLoginCheck' %}" class="nav-link text-white"><i class="fa fa-users mr-1"></i> Users</a>
+                <a href="{% url 'AdminLogin' %}" class="nav-link text-white"><i class="fa fa-user-shield mr-1"></i> Admin</a>
+                <a href="{% url 'UserRegisterActions' %}" class="nav-link text-white"><i class="fa fa-user-plus mr-1"></i> Register</a>
+            </div>
+            <button id="menu-toggle" class="md:hidden text-yellow-400 focus:outline-none">
+                <i class="fa fa-bars text-2xl"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="flex-grow flex items-center justify-center py-28 text-center relative z-10">
+        <div class="container mx-auto px-4">
+            <h1 class="text-5xl md:text-6xl font-bold mb-6 glow-text">
+                AI-Powered Market News Analyzer
+            </h1>
+            <p class="text-lg md:text-2xl text-gray-300 max-w-3xl mx-auto mb-12">
+                Track market trends, analyze sentiments, and generate real-time LLM-powered insights.
+            </p>
+
+            <!-- Features -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <div class="feature-card bg-white p-8 rounded-xl shadow-lg">
+                    <i class="fa fa-newspaper-o text-yellow-500 text-4xl mb-4"></i>
+                    <h3 class="text-2xl font-semibold mb-3">Real-time News</h3>
+                    <p class="text-gray-600">Fetch live financial news from trusted sources instantly.</p>
+                </div>
+                <div class="feature-card bg-white p-8 rounded-xl shadow-lg">
+                    <i class="fa fa-line-chart text-green-500 text-4xl mb-4"></i>
+                    <h3 class="text-2xl font-semibold mb-3">Sentiment Analysis</h3>
+                    <p class="text-gray-600">Analyze headlines and detect positive, neutral, or negative trends.</p>
+                </div>
+                <div class="feature-card bg-white p-8 rounded-xl shadow-lg">
+                    <i class="fa fa-robot text-blue-500 text-4xl mb-4"></i>
+                    <h3 class="text-2xl font-semibold mb-3">AI-Powered Insights</h3>
+                    <p class="text-gray-600">Generate predictive insights using Gemini LLM models.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page Content Block -->
+    {% block contents %}{% endblock %}
+
+    <!-- Footer -->
+    <footer class="bg-black bg-opacity-70 text-gray-300 py-8 mt-8">
+        <div class="container mx-auto px-4 text-center">
+            <p>© 2025 Market News Analyzer | Built with Django, Tailwind & Google Gemini AI</p>
+            <a href="#top" class="text-yellow-400 hover:text-yellow-300 mt-4 inline-block transition">
+                <i class="fa fa-arrow-circle-up text-3xl"></i>
+            </a>
+        </div>
+    </footer>
+
+    <!-- JS Libraries -->
+    <script src="{% static 'js/jquery.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+        /* Three.js Rotating Sphere */
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('three-canvas'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.position.z = 5;
+
+        const geometry = new THREE.SphereGeometry(2, 32, 16);
+        const material = new THREE.MeshStandardMaterial({ color: 0xfacc15, wireframe: true, emissive: 0xfacc15, emissiveIntensity: 0.4 });
+        const sphere = new THREE.Mesh(geometry, material);
+        scene.add(sphere);
+
+        const light = new THREE.PointLight(0xffffff, 1);
+        light.position.set(5, 5, 5);
+        scene.add(light);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            sphere.rotation.x += 0.004;
+            sphere.rotation.y += 0.004;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        /* GSAP Animations */
+        gsap.from(".feature-card", {
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.3,
+            ease: "power2.out"
+        });
+
+        /* Mobile Menu */
+        document.getElementById('menu-toggle').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

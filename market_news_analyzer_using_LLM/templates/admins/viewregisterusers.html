@@ -1,0 +1,72 @@
+{% extends 'admins/adminbase.html' %}
+{% load static %}
+{% block contents %}
+<!-- Users Section -->
+<section class="hero-overlay py-16 min-h-[calc(100vh-200px)]">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 animate-fade-in-up">
+                Manage Registered Users
+            </h2>
+            <p class="text-lg text-gray-200 max-w-2xl mx-auto animate-fade-in-up" style="animation-delay: 0.2s;">
+                View, manage, and activate newly registered users to provide them access to the 
+                <span class="text-amber-400 font-semibold">Market News Analyzer</span> platform, 
+                enabling real-time financial news tracking, sentiment analysis, and LLM-powered insights.
+            </p>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse bg-white bg-opacity-10 rounded-lg shadow-lg border border-gray-200 border-opacity-20">
+                <thead class="bg-gray-900 bg-opacity-90 text-white">
+                    <tr>
+                        <th class="py-4 px-6 font-semibold text-sm">S.No</th>
+                        <th class="py-4 px-6 font-semibold text-sm">Name</th>
+                        <th class="py-4 px-6 font-semibold text-sm">Login ID</th>
+                        <th class="py-4 px-6 font-semibold text-sm">Mobile</th>
+                        <th class="py-4 px-6 font-semibold text-sm">Email</th>
+                        <th class="py-4 px-6 font-semibold text-sm">Locality</th>
+                        <th class="py-4 px-6 font-semibold text-sm">Status</th>
+                        <th class="py-4 px-6 font-semibold text-sm">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in data %}
+                    <tr class="bg-white bg-opacity-5 hover:bg-opacity-15 transition-colors duration-300">
+                        <td class="py-4 px-6 text-gray-200">{{ forloop.counter }}</td>
+                        <td class="py-4 px-6 text-gray-200">{{ i.name }}</td>
+                        <td class="py-4 px-6 text-gray-200">{{ i.loginid }}</td>
+                        <td class="py-4 px-6 text-gray-200">{{ i.mobile }}</td>
+                        <td class="py-4 px-6 text-gray-200">{{ i.email }}</td>
+                        <td class="py-4 px-6 text-gray-200">{{ i.locality }}</td>
+                        <td class="py-4 px-6">
+                            {% if i.status == 'waiting' or i.status == 'pending' %}
+                                <span class="inline-block bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full animate-fade-in-up" style="animation-delay: 0.2s;">
+                                    {{ i.status | capfirst }}
+                                </span>
+                            {% else %}
+                                <span class="inline-block bg-green-500 text-white text-xs font-semibold px-3 py-1 rounded-full animate-fade-in-up" style="animation-delay: 0.2s;">
+                                    {{ i.status | capfirst }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-4 px-6">
+                            {% if i.status == 'waiting' or i.status == 'pending' %}
+                                <a href="/ActivateUsers/?uid={{ i.id }}" 
+                                   class="inline-block bg-green-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-400 transition-colors duration-300 animate-fade-in-up" 
+                                   style="animation-delay: 0.4s;">
+                                    Activate
+                                </a>
+                            {% else %}
+                                <button class="bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg cursor-not-allowed opacity-70">
+                                    Activated
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
